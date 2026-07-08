@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>融大师 - AI资金方案助手</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #b7791f;
+      --amber-soft: #fff7e6;
+      --red: #dc2626;
+      --red-soft: #fff1f1;
+      --ink: #172033;
+      --text: #334155;
+      --muted: #64748b;
+      --light: #94a3b8;
+      --line: #e2e8f0;
+      --line-soft: #edf2f7;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 3px 10px rgba(15, 23, 42, 0.05);
+      --safe-bottom: env(safe-area-inset-bottom);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #dfe7f2;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: min(100vw, 430px);
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 26px 70px rgba(15, 23, 42, 0.16);
+    }
+
+    .nav {
+      height: 58px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.82);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+    }
+
+    .nav-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .home-nav-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--primary);
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .home-nav-btn:active {
+      background: var(--primary-soft);
+    }
+
+    .nav.has-home .home-nav-btn {
+      display: inline-flex;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #0f9f6e);
+      font-weight: 900;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      color: var(--ink);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--light);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .mini-capsule {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: #fff;
+      font-size: 14px;
+    }
+
+    .screen {
+      display: none;
+      min-height: calc(100vh - 58px);
+      overflow-y: auto;
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+
+    #homeScreen {
+      padding-bottom: calc(24px + var(--safe-bottom));
+    }
+
+    #chatScreen.ask-ready {
+      padding-bottom: calc(136px + var(--safe-bottom));
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .home-hero {
+      padding: 22px 16px 14px;
+      background: linear-gradient(180deg, #fff 0%, #f5f7fb 100%);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      color: var(--ink);
+      font-size: 27px;
+      line-height: 1.18;
+      font-weight: 900;
+      max-width: 360px;
+    }
+
+    .hero-text {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 10px;
+      max-width: 360px;
+    }
+
+    .section {
+      padding: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .section-sub {
+      color: var(--light);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .scenario-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .scenario-card {
+      width: 100%;
+      min-height: 116px;
+      border-radius: 16px;
+      border: 1px solid var(--line-soft);
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+      padding: 14px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 12px;
+      align-items: start;
+      transition: transform 0.18s ease, border 0.18s ease;
+    }
+
+    .scenario-card:active,
+    .option-card:active,
+    .primary-btn:active,
+    .secondary-btn:active,
+    .ghost-btn:active,
+    .product-card:active {
+      transform: scale(0.98);
+    }
+
+    .scenario-icon,
+    .agent-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 17px;
+    }
+
+    .scenario-title {
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .scenario-desc {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .scenario-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 9px;
+    }
+
+    .tag,
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .tag.blue {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tag.green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .tag.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .source-badge.owned {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .source-badge.ai {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .arrow {
+      color: var(--light);
+      font-size: 22px;
+      font-weight: 900;
+      padding-top: 8px;
+    }
+
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .trust-item {
+      border-radius: 12px;
+      padding: 10px;
+      background: #fff;
+      border: 1px solid var(--line-soft);
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .trust-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .chat-header {
+      padding: 12px 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .agent-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .agent-name {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .agent-desc {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-mini {
+      min-width: 52px;
+      text-align: right;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .chat-wrap {
+      padding: 12px 16px 18px;
+    }
+
+    .message {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 12px;
+      align-items: flex-start;
+    }
+
+    .message.user {
+      justify-content: flex-end;
+    }
+
+    .msg-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bubble {
+      max-width: 82%;
+      border-radius: 17px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .message.ai .bubble {
+      background: #fff;
+      border: 1px solid var(--line-soft);
+      color: var(--text);
+      border-bottom-left-radius: 5px;
+    }
+
+    .message.user .bubble {
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+
+    .collect-card,
+    .report-card,
+    .detail-card {
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid var(--line-soft);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .collect-head {
+      padding: 15px 14px 10px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .collect-kicker {
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .collect-title {
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.32;
+      font-weight: 900;
+    }
+
+    .collect-desc {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .option-list {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .option-card {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 13px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      padding: 11px 12px;
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      text-align: left;
+      align-items: center;
+    }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.08);
+    }
+
+    .option-card.selected .option-icon {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .option-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .option-title {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .input-card {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .input-line {
+      height: 48px;
+      border-radius: 13px;
+      border: 1.5px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      background: #fff;
+    }
+
+    .input-line input {
+      border: 0;
+      outline: 0;
+      min-width: 0;
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 900;
+      background: transparent;
+    }
+
+    .input-line span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .ghost-btn {
+      height: 46px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2);
+    }
+
+    .secondary-btn {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .ghost-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .upload-box {
+      margin: 12px;
+      border-radius: 14px;
+      border: 1.5px dashed #bfdbfe;
+      background: #f8fbff;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .upload-title {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .upload-desc {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .upload-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .upload-choice.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.16);
+    }
+
+    .recognize-card {
+      margin: 0 12px 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      color: #047857;
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .collect-footer {
+      padding: 0 12px 12px;
+      display: grid;
+      grid-template-columns: 0.82fr 1.18fr;
+      gap: 8px;
+    }
+
+    .collect-footer .primary-btn,
+    .collect-footer .ghost-btn {
+      width: 100%;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+    }
+
+    .chat-data-card {
+      width: 100%;
+      max-width: 88%;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid var(--line-soft);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .message.user .chat-data-card {
+      background: #f8fbff;
+      border-color: #bfdbfe;
+      border-bottom-right-radius: 6px;
+    }
+
+    .message.ai .chat-data-card {
+      border-bottom-left-radius: 6px;
+    }
+
+    .chat-card-head {
+      padding: 12px 12px 9px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .chat-card-kicker {
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .chat-card-title {
+      margin-top: 4px;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .chat-card-body {
+      padding: 10px 12px 12px;
+    }
+
+    .chat-summary-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .chat-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .chat-summary-row span {
+      color: var(--muted);
+    }
+
+    .chat-summary-row strong {
+      color: var(--ink);
+      text-align: right;
+      font-weight: 900;
+    }
+
+    .chat-report-score {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .mini-score {
+      height: 64px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .mini-score strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .mini-score span {
+      display: block;
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .chat-card-desc {
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .chat-products {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chat-product-mini {
+      border-radius: 12px;
+      border: 1px solid var(--line-soft);
+      padding: 9px;
+      background: #fff;
+    }
+
+    .chat-product-name {
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .chat-product-meta {
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chat-card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .quick-ask {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .quick-ask-title {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .prompt-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .prompt-chip {
+      min-height: 32px;
+      border-radius: 999px;
+      padding: 0 11px;
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .qa-answer {
+      display: grid;
+      gap: 7px;
+    }
+
+    .qa-answer strong {
+      color: var(--ink);
+    }
+
+    .report-wrap,
+    .detail-wrap {
+      padding: 14px 16px 18px;
+    }
+
+    .report-hero {
+      border-radius: 18px;
+      padding: 16px;
+      color: #fff;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.96), rgba(15, 159, 110, 0.94));
+      box-shadow: var(--shadow);
+    }
+
+    .report-label {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 11px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .report-title {
+      font-size: 22px;
+      line-height: 1.24;
+      font-weight: 900;
+    }
+
+    .report-desc {
+      margin-top: 8px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .report-score-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .score-box {
+      height: 92px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .score-box strong {
+      display: block;
+      font-size: 30px;
+      line-height: 1;
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .score-box span {
+      display: block;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 4px;
+      font-weight: 800;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .summary-item {
+      border-radius: 13px;
+      background: #fff;
+      border: 1px solid var(--line-soft);
+      box-shadow: var(--shadow-sm);
+      padding: 12px;
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .summary-value {
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 900;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .module {
+      margin-top: 14px;
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid var(--line-soft);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .module-head {
+      padding: 14px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .module-title {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .module-note {
+      color: var(--light);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .metric-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .metric-table th,
+    .metric-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line-soft);
+      text-align: left;
+      color: var(--text);
+    }
+
+    .metric-table th {
+      color: var(--muted);
+      font-weight: 900;
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+
+    .product-list {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .product-card {
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      padding: 12px;
+      text-align: left;
+    }
+
+    .product-card.recommend {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .product-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .product-name {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .product-inst {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .source-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .product-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .metric-value {
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+
+    .metric-value.red {
+      color: var(--red);
+    }
+
+    .product-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .source-legend,
+    .disclaimer {
+      margin-top: 12px;
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--line-soft);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .source-legend {
+      margin: 12px;
+      background: var(--surface-2);
+    }
+
+    .next-card {
+      margin-top: 14px;
+      border-radius: 18px;
+      border: 1.5px solid #bfdbfe;
+      background: linear-gradient(180deg, #f8fbff 0%, #fff 100%);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.1);
+      padding: 14px;
+    }
+
+    .next-title {
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.35;
+      margin-top: 9px;
+    }
+
+    .next-desc {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .bottom-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid rgba(226, 232, 240, 0.9);
+      padding: 9px 14px calc(9px + var(--safe-bottom));
+      backdrop-filter: blur(16px);
+      display: none;
+      gap: 10px;
+    }
+
+    .bottom-bar.active {
+      display: grid;
+    }
+
+    .bottom-bar.two {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .bottom-bar.three {
+      grid-template-columns: 1fr 1fr 1.2fr;
+    }
+
+    .bottom-bar.ask-mode {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .bottom-bar .primary-btn,
+    .bottom-bar .secondary-btn,
+    .bottom-bar .ghost-btn {
+      height: 44px;
+      font-size: 13px;
+      padding: 0 10px;
+      white-space: nowrap;
+    }
+
+    .bottom-bar.ask-mode .primary-btn {
+      padding: 0;
+    }
+
+    .scene-chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+
+    .scene-chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .scene-chip {
+      min-width: max-content;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid #dbe4f0;
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 12px 0 10px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .scene-chip.current {
+      border-color: #bfdbfe;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .scene-chip-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .ask-compose {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 58px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ask-input-wrap {
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      min-width: 0;
+    }
+
+    .ask-input-wrap input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .ask-input-wrap input::placeholder {
+      color: var(--light);
+    }
+
+    .sheet-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.36);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .sheet-mask.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 61;
+      background: #fff;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -18px 40px rgba(15, 23, 42, 0.18);
+      transform: translateY(105%);
+      transition: transform 0.24s ease;
+      padding-bottom: var(--safe-bottom);
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+
+    .bottom-sheet.active {
+      transform: translateY(0);
+    }
+
+    .sheet-head {
+      padding: 16px 18px 10px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sheet-title {
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .sheet-sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .sheet-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .sheet-body {
+      padding: 12px 16px 16px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .sheet-scenario {
+      width: 100%;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      text-align: left;
+    }
+
+    .sheet-scenario.current {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .sheet-scenario-title {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .sheet-scenario-desc {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .save-card {
+      border-radius: 16px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 13px;
+    }
+
+    .save-title {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .save-desc {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .save-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 90px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(23, 32, 51, 0.92);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 360px) {
+      .hero-title {
+        font-size: 24px;
+      }
+
+      .scenario-card {
+        grid-template-columns: 38px 1fr auto;
+      }
+
+      .product-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <main class="app">
+      <header class="nav" id="topNav">
+        <div class="nav-main">
+          <button class="home-nav-btn" type="button" onclick="returnHomeFromFlow()" aria-label="返回首页" title="返回首页">‹</button>
+          <div class="brand">
+            <div class="brand-mark">融</div>
+            <div>
+              <div class="brand-name">融大师</div>
+              <div class="brand-sub">AI 资金方案助手</div>
+            </div>
+          </div>
+        </div>
+        <button class="mini-capsule" type="button" onclick="showToast('小程序胶囊区示意')">
+          <span>•••</span>
+          <span>○</span>
+        </button>
+      </header>
+
+      <section class="screen active" id="homeScreen">
+        <div class="home-hero">
+          <div class="hero-badge">AI 智能分析</div>
+          <h1 class="hero-title">你想解决哪类资金需求？</h1>
+          <p class="hero-text">选择资金需求场景，AI 会帮你整理资料、测算成本、筛选可参考方案。</p>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">选择资金需求场景</div>
+            <div class="section-sub">开始分析</div>
+          </div>
+          <div class="scenario-grid" id="scenarioGrid"></div>
+
+          <div class="trust-strip">
+            <div class="trust-item"><span class="trust-dot"></span><span>方案来源透明</span></div>
+            <div class="trust-item"><span class="trust-dot"></span><span>费用风险提示</span></div>
+            <div class="trust-item"><span class="trust-dot"></span><span>官方信息核验</span></div>
+            <div class="trust-item"><span class="trust-dot"></span><span>不承诺结果</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="chatScreen">
+        <div class="chat-header" id="chatHeader"></div>
+        <div class="chat-wrap" id="chatBody"></div>
+      </section>
+
+      <section class="screen" id="reportScreen">
+        <div class="report-wrap" id="reportContent"></div>
+      </section>
+
+      <section class="screen" id="detailScreen">
+        <div class="detail-wrap" id="detailContent"></div>
+      </section>
+
+      <div class="bottom-bar two" id="chatBar"></div>
+
+      <div class="bottom-bar three" id="reportBar">
+        <button class="ghost-btn" type="button" onclick="restartCurrentScenario()">重测</button>
+        <button class="secondary-btn" type="button" onclick="showToast('报告已保存为演示状态')">保存</button>
+        <button class="primary-btn" type="button" onclick="returnToChatFromReport()">回到对话</button>
+      </div>
+
+      <div class="bottom-bar two" id="detailBar">
+        <button class="ghost-btn" type="button" onclick="showScreen('reportScreen')">返回报告</button>
+        <button class="primary-btn" type="button" onclick="showToast('请先核验方案来源与官方信息')">核验路径</button>
+      </div>
+
+      <div class="sheet-mask" id="sheetMask" onclick="closeScenarioSheet()"></div>
+      <div class="bottom-sheet" id="scenarioSheet">
+        <div class="sheet-head">
+          <div>
+            <div class="sheet-title">切换资金需求场景</div>
+            <div class="sheet-sub">切换前可选择保存当前进度</div>
+          </div>
+          <button class="sheet-close" type="button" onclick="closeScenarioSheet()">×</button>
+        </div>
+        <div class="sheet-body" id="scenarioSheetBody"></div>
+      </div>
+
+      <div class="toast" id="toast">已完成</div>
+    </main>
+  </div>
+
+  <script>
+    const scenarios = {
+      credit: {
+        key: "credit",
+        title: "信用周转方案",
+        desc: "测额度、比成本、筛选信用/消费类资金方案",
+        agent: "信用周转分析 Agent",
+        agentDesc: "负责收入、负债、征信、社保公积金评估",
+        icon: "信",
+        theme: "blue",
+        tags: ["额度评估", "成本对比", "方案筛选"],
+        reportTitle: "信用周转分析报告",
+        intro: "我会用对话卡片收集资金需求金额、收入、负债和征信信息，再生成信用周转报告。",
+        steps: [
+          { id: "amount", type: "number", title: "你需要准备多少资金？", desc: "金额会影响额度覆盖、月供压力和方案范围。", unit: "万元", value: 20 },
+          { id: "purpose", type: "choice", title: "这笔钱主要用来做什么？", desc: "用途会影响合规口径和方案筛选。", options: [["装修/消费", "日常消费、装修或备用"], ["经营周转", "个体经营或短期周转"], ["应急", "更关注到账速度"]] },
+          { id: "income", type: "choice", title: "你的月收入大概是多少？", desc: "用于估算月供承受能力。", options: [["8000", "5千到1万"], ["15000", "1万到2万"], ["30000", "2万到5万"], ["50000", "5万以上"]] },
+          { id: "debt", type: "choice", title: "当前每月还款压力如何？", desc: "包含信用卡分期、按揭、车辆分期、消费分期等。", options: [["0", "基本没有"], ["3000", "3000元以内"], ["7000", "3000到8000元"], ["12000", "8000元以上"]] },
+          { id: "credit", type: "choice", title: "征信情况更接近哪一种？", desc: "银行类方案对征信要求更严格。", options: [["good", "一直良好"], ["minor", "偶尔轻微逾期"], ["unknown", "不太确定"], ["bad", "近期有逾期"]] },
+          { id: "asset", type: "choice", title: "有没有可用于增信的信息？", desc: "社保、公积金、房产或车辆会影响额度和成本。", options: [["fund", "社保/公积金"], ["house", "有房产"], ["car", "有车辆"], ["none", "暂时没有"]] }
+        ]
+      },
+      car: {
+        key: "car",
+        title: "车辆金融方案",
+        desc: "算首付、月供、车辆抵押额度和相关费用风险",
+        agent: "车辆金融方案 Agent",
+        agentDesc: "负责车辆信息、公里数、估值、期限和车辆金融方案筛选",
+        icon: "车",
+        theme: "green",
+        tags: ["行驶证识别", "车价估算", "月供测算"],
+        reportTitle: "车辆金融方案报告",
+        intro: "我会先确认车辆和资金用途。你可以模拟上传行驶证，也可以手动填写。",
+        steps: [
+          { id: "carIntent", type: "choice", title: "你要评估哪类车辆金融方案？", desc: "购车和车辆抵押的材料、额度逻辑不同。", options: [["新车购车", "关注首付、月供和总成本"], ["二手车购车", "还需要车龄、公里数和估值"], ["车辆抵押", "用已有车辆评估可用额度"]] },
+          { id: "license", type: "upload", title: "请上传行驶证或手动录入车辆信息", desc: "演示版会模拟识别品牌、年份和车辆类型。", result: "识别到：2021年上牌 · 宝马3系 · 燃油车" },
+          { id: "mileage", type: "number", title: "当前车辆公里数是多少？", desc: "车龄和公里数会影响估值与抵押率。", unit: "万公里", value: 6 },
+          { id: "carValue", type: "number", title: "车辆价格或估值大概多少？", desc: "购车填裸车价，抵押场景填当前二手估值。", unit: "万元", value: 18 },
+          { id: "amount", type: "number", title: "你希望准备多少资金？", desc: "系统会结合车价和抵押率判断可行性。", unit: "万元", value: 10 },
+          { id: "term", type: "choice", title: "希望多少期还？", desc: "期限越长月供越低，但总利息更高。", options: [["12", "12期"], ["24", "24期"], ["36", "36期"], ["48", "48期"]] },
+          { id: "credit", type: "choice", title: "征信情况如何？", desc: "车辆金融方案同样会关注征信和还款能力。", options: [["good", "良好"], ["minor", "轻微逾期"], ["unknown", "不确定"], ["bad", "近期逾期"]] }
+        ]
+      },
+      enterprise: {
+        key: "enterprise",
+        title: "经营资金方案",
+        desc: "看税票、流水、经营数据和企业资质缺口",
+        agent: "经营资金 Agent",
+        agentDesc: "负责经营年限、流水、开票纳税、法人征信评估",
+        icon: "企",
+        theme: "amber",
+        tags: ["营业执照", "流水税票", "经营资料"],
+        reportTitle: "企业经营资金分析报告",
+        intro: "我会按企业经营数据评估税票、流水和经营资金路径。",
+        steps: [
+          { id: "license", type: "upload", title: "请上传营业执照或手动输入企业信息", desc: "演示版会模拟识别企业类型和成立时间。", result: "识别到：有限责任公司 · 成立3年 · 批发零售行业" },
+          { id: "years", type: "choice", title: "企业经营多久了？", desc: "经营年限会影响经营资金方案准入。", options: [["1", "1年以内"], ["2", "1到2年"], ["3", "2到5年"], ["6", "5年以上"]] },
+          { id: "revenue", type: "number", title: "近12个月流水大概多少？", desc: "流水是企业资质评估的重要依据。", unit: "万元", value: 300 },
+          { id: "tax", type: "choice", title: "开票或纳税情况如何？", desc: "税票类方案通常依赖开票和纳税连续性。", options: [["stable", "稳定开票纳税"], ["invoice", "有开票但纳税少"], ["flow", "主要看流水"], ["none", "资料不完整"]] },
+          { id: "amount", type: "number", title: "企业需要多少资金？", desc: "金额越大越需要流水、税票或资产支撑。", unit: "万元", value: 50 },
+          { id: "credit", type: "choice", title: "法人征信情况如何？", desc: "多数经营资金方案会同时看法人征信。", options: [["good", "良好"], ["minor", "轻微逾期"], ["unknown", "不确定"], ["bad", "近期逾期"]] }
+        ]
+      },
+      mortgage: {
+        key: "mortgage",
+        title: "房产资金方案",
+        desc: "评估房产额度、抵押率、月供压力和材料路径",
+        agent: "房产资金 Agent",
+        agentDesc: "负责房产估值、按揭余额、抵押率和还款压力评估",
+        icon: "房",
+        theme: "blue",
+        tags: ["房产估值", "抵押率", "月供压力"],
+        reportTitle: "房产资金方案分析报告",
+        intro: "我会根据房产估值、按揭余额和收入情况评估可用资金空间。",
+        steps: [
+          { id: "city", type: "choice", title: "房产所在城市属于哪类？", desc: "不同城市银行政策和抵押率会有差异。", options: [["一线/强二线", "一线或强二线"], ["普通二线", "普通二线城市"], ["三四线", "三四线城市"], ["县域", "县域或乡镇"]] },
+          { id: "houseValue", type: "number", title: "房产估值大概多少？", desc: "可以先填自己预估的市场价。", unit: "万元", value: 200 },
+          { id: "balance", type: "number", title: "当前按揭余额还有多少？", desc: "余额会影响二次抵押或置换空间。", unit: "万元", value: 80 },
+          { id: "amount", type: "number", title: "希望准备多少资金？", desc: "系统会结合抵押率估算可行性。", unit: "万元", value: 50 },
+          { id: "income", type: "choice", title: "家庭月收入大概多少？", desc: "用于判断新增月供压力。", options: [["15000", "1万到2万"], ["30000", "2万到5万"], ["50000", "5万以上"], ["unstable", "收入不稳定"]] },
+          { id: "credit", type: "choice", title: "征信情况如何？", desc: "房产抵押方案也会关注征信和负债。", options: [["good", "良好"], ["minor", "轻微逾期"], ["unknown", "不确定"], ["bad", "近期逾期"]] }
+        ]
+      }
+    };
+
+    let currentScenarioKey = "credit";
+    let currentStep = 0;
+    let answers = {};
+    let messages = [];
+    let currentReport = null;
+    let pendingScenarioKey = "";
+
+    function scenarioThemeColor(theme) {
+      if (theme === "green") return ["var(--green-soft)", "var(--green)"];
+      if (theme === "amber") return ["var(--amber-soft)", "var(--amber)"];
+      return ["var(--primary-soft)", "var(--primary)"];
+    }
+
+    function renderHome() {
+      const grid = document.getElementById("scenarioGrid");
+      grid.innerHTML = Object.values(scenarios).map(item => {
+        const colors = scenarioThemeColor(item.theme);
+        return `
+          <button class="scenario-card" type="button" onclick="startScenario('${item.key}')">
+            <span class="scenario-icon" style="background:${colors[0]};color:${colors[1]};">${item.icon}</span>
+            <span>
+              <span class="scenario-title">${item.title}</span>
+              <span class="scenario-desc">${item.desc}</span>
+              <span class="scenario-tags">${item.tags.map(tag => `<span class="tag blue">${tag}</span>`).join("")}</span>
+            </span>
+            <span class="arrow">›</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(screen => screen.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.getElementById("topNav").classList.toggle("has-home", id !== "homeScreen");
+      document.querySelectorAll(".bottom-bar").forEach(bar => bar.classList.remove("active"));
+      if (id === "chatScreen") {
+        renderChatBar();
+        document.getElementById("chatBar").classList.add("active");
+      }
+      if (id === "reportScreen") document.getElementById("reportBar").classList.add("active");
+      if (id === "detailScreen") document.getElementById("detailBar").classList.add("active");
+      document.getElementById(id).scrollTop = 0;
+    }
+
+    function returnHomeFromFlow() {
+      closeScenarioSheet();
+      showScreen("homeScreen");
+      showToast("已回到首页，当前进度已保留");
+    }
+
+    function startScenario(key) {
+      currentScenarioKey = key;
+      currentStep = 0;
+      answers = {};
+      currentReport = null;
+      const scenario = scenarios[key];
+      messages = [{ role: "ai", text: scenario.intro }];
+      renderChat();
+      showScreen("chatScreen");
+    }
+
+    function hasProgress() {
+      return Object.keys(answers).length > 0 || currentStep > 0;
+    }
+
+    function openScenarioSheet() {
+      pendingScenarioKey = "";
+      renderScenarioSheet();
+      document.getElementById("sheetMask").classList.add("active");
+      document.getElementById("scenarioSheet").classList.add("active");
+    }
+
+    function closeScenarioSheet() {
+      document.getElementById("sheetMask").classList.remove("active");
+      document.getElementById("scenarioSheet").classList.remove("active");
+      pendingScenarioKey = "";
+    }
+
+    function renderScenarioSheet() {
+      const body = document.getElementById("scenarioSheetBody");
+      body.innerHTML = Object.values(scenarios).map(item => renderSheetScenario(item)).join("");
+    }
+
+    function renderSheetScenario(item) {
+      const colors = scenarioThemeColor(item.theme);
+      const current = item.key === currentScenarioKey ? "current" : "";
+      const action = item.key === currentScenarioKey ? "showToast('当前已在该场景')" : `requestScenarioSwitch('${item.key}')`;
+      return `
+        <button class="sheet-scenario ${current}" type="button" onclick="${action}">
+          <span class="scenario-icon" style="width:36px;height:36px;border-radius:11px;background:${colors[0]};color:${colors[1]};">${item.icon}</span>
+          <span>
+            <span class="sheet-scenario-title">${item.title}</span>
+            <span class="sheet-scenario-desc">${item.desc}</span>
+          </span>
+          <span class="arrow">›</span>
+        </button>
+      `;
+    }
+
+    function requestScenarioSwitch(key) {
+      pendingScenarioKey = key;
+      if (!hasProgress()) {
+        switchScenario(false);
+        return;
+      }
+      const target = scenarios[key];
+      const body = document.getElementById("scenarioSheetBody");
+      document.getElementById("sheetMask").classList.add("active");
+      document.getElementById("scenarioSheet").classList.add("active");
+      body.innerHTML = `
+        <div class="save-card">
+          <div class="save-title">是否保存当前进度？</div>
+          <div class="save-desc">当前「${currentScenario().title}」已有填写或报告进度。切换到「${target.title}」前，可以先保存当前进度，稍后继续查看。</div>
+          <div class="save-actions">
+            <button class="ghost-btn" type="button" onclick="switchScenario(false)">不保存</button>
+            <button class="primary-btn" type="button" onclick="switchScenario(true)">保存并切换</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchScenario(saveCurrent) {
+      const key = pendingScenarioKey;
+      if (!key) return;
+      if (saveCurrent) showToast("当前进度已保存");
+      closeScenarioSheet();
+      startScenario(key);
+    }
+
+    function restartCurrentScenario() {
+      startScenario(currentScenarioKey);
+    }
+
+    function currentScenario() {
+      return scenarios[currentScenarioKey];
+    }
+
+    function renderChatHeader() {
+      const scenario = currentScenario();
+      const colors = scenarioThemeColor(scenario.theme);
+      const total = scenario.steps.length;
+      document.getElementById("chatHeader").innerHTML = `
+        <div class="agent-avatar" style="background:${colors[0]};color:${colors[1]};">${scenario.icon}</div>
+        <div class="agent-info">
+          <div class="agent-name">${scenario.agent}</div>
+          <div class="agent-desc">${scenario.agentDesc}</div>
+        </div>
+        <div class="progress-mini">${Math.min(currentStep + 1, total)} / ${total}</div>
+      `;
+    }
+
+    function renderChat() {
+      renderChatHeader();
+      renderChatBar();
+      const scenario = currentScenario();
+      const body = document.getElementById("chatBody");
+      let html = messages.map(msg => renderMessage(msg)).join("");
+      const step = scenario.steps[currentStep];
+      if (step) html += renderCollectCard(step, currentStep, scenario.steps.length);
+      body.innerHTML = html;
+      setTimeout(() => { body.parentElement.scrollTop = body.parentElement.scrollHeight; }, 0);
+    }
+
+    function renderChatBar() {
+      const bar = document.getElementById("chatBar");
+      if (!bar) return;
+      const reportReady = Boolean(currentReport) && currentStep >= currentScenario().steps.length;
+      document.getElementById("chatScreen").classList.toggle("ask-ready", reportReady);
+      bar.classList.toggle("two", !reportReady);
+      bar.classList.toggle("ask-mode", reportReady);
+      if (!reportReady) {
+        bar.innerHTML = `
+          <button class="ghost-btn" type="button" onclick="openScenarioSheet()">换场景</button>
+          <button class="secondary-btn" type="button" onclick="showToast('当前进度已保存')">保存进度</button>
+        `;
+        return;
+      }
+      bar.innerHTML = `
+        <div class="scene-chip-row">
+          ${Object.values(scenarios).map(item => renderScenarioChip(item)).join("")}
+        </div>
+        <div class="ask-compose">
+          <label class="ask-input-wrap">
+            <input id="customAskInput" type="text" placeholder="输入你想追问的问题" onkeydown="handleAskKey(event)">
+          </label>
+          <button class="primary-btn" type="button" onclick="submitCustomQuestion()">发送</button>
+        </div>
+      `;
+    }
+
+    function renderScenarioChip(item) {
+      const colors = scenarioThemeColor(item.theme);
+      const current = item.key === currentScenarioKey;
+      const action = current ? "showToast('当前已在该场景')" : `requestScenarioSwitch('${item.key}')`;
+      return `
+        <button class="scene-chip ${current ? "current" : ""}" type="button" onclick="${action}">
+          <span class="scene-chip-icon" style="background:${colors[0]};color:${colors[1]};">${item.icon}</span>
+          <span>${item.title}</span>
+        </button>
+      `;
+    }
+
+    function renderMessage(msg) {
+      const scenario = currentScenario();
+      const colors = scenarioThemeColor(scenario.theme);
+      if (msg.type === "summary") return renderSummaryMessage();
+      if (msg.type === "report") return renderReportMessage();
+      if (msg.role === "user") {
+        return `<div class="message user"><div class="bubble">${escapeHtml(msg.text)}</div></div>`;
+      }
+      return `
+        <div class="message ai">
+          <div class="msg-avatar" style="background:${colors[0]};color:${colors[1]};">${scenario.icon}</div>
+          <div class="bubble">${msg.html || escapeHtml(msg.text)}</div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderSummaryMessage() {
+      const scenario = currentScenario();
+      return `
+        <div class="message user">
+          <div class="chat-data-card">
+            <div class="chat-card-head">
+              <div class="chat-card-kicker">我的信息</div>
+              <div class="chat-card-title">${scenario.title}资料汇总</div>
+            </div>
+            <div class="chat-card-body">
+              <div class="chat-summary-list">
+                ${scenario.steps.map(step => `
+                  <div class="chat-summary-row">
+                    <span>${cleanQuestion(step.title)}</span>
+                    <strong>${formatStepAnswer(step)}</strong>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReportMessage() {
+      const report = currentReport || buildReport();
+      const scenario = report.scenario;
+      const colors = scenarioThemeColor(scenario.theme);
+      const ownedCount = report.products.filter(product => product.sourceType === "owned").length;
+      const aiCount = report.products.length - ownedCount;
+      return `
+        <div class="message ai">
+          <div class="msg-avatar" style="background:${colors[0]};color:${colors[1]};">${scenario.icon}</div>
+          <div class="chat-data-card">
+            <div class="chat-card-head">
+              <div class="chat-card-kicker">AI已生成</div>
+              <div class="chat-card-title">${scenario.reportTitle}</div>
+            </div>
+            <div class="chat-card-body">
+              <div class="chat-report-score">
+                <div class="mini-score">
+                  <div>
+                    <strong>${report.score}</strong>
+                    <span>评估分</span>
+                  </div>
+                </div>
+                <div class="chat-card-desc">${report.conclusion}<br>已筛选 ${report.products.length} 个可参考方案，其中平台合作方案 ${ownedCount} 个，公开信息参考方案 ${aiCount} 个。</div>
+              </div>
+              <div class="chat-products">
+                ${report.products.slice(0, 2).map(product => `
+                  <div class="chat-product-mini">
+                    <div class="chat-product-name">${product.name}</div>
+                    <div class="chat-product-meta">
+                      <span class="source-badge ${sourceClass(product)}">${sourceLabel(product)}</span>
+                      <span class="tag blue">${product.rate}</span>
+                      <span class="tag green">${product.amount}</span>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+              <div class="chat-card-actions">
+                <button class="primary-btn" type="button" onclick="openReportDetailFromChat()">查看报告详情</button>
+                <button class="secondary-btn" type="button" onclick="showToast('已进入顾问咨询意向')">咨询顾问</button>
+              </div>
+              <div class="quick-ask">
+                <div class="quick-ask-title">继续追问</div>
+                <div class="prompt-row">
+                  <button class="prompt-chip" type="button" onclick="askCurrentReport('哪些方案可以进一步核验？')">哪些方案可以进一步核验？</button>
+                  <button class="prompt-chip" type="button" onclick="askCurrentReport('月供压力怎么看？')">月供压力怎么看？</button>
+                  <button class="prompt-chip" type="button" onclick="askCurrentReport('公开信息参考可靠吗？')">公开信息参考可靠吗？</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCollectCard(step, index, total) {
+      let body = "";
+      if (step.type === "choice") {
+        body = `<div class="option-list">${step.options.map((opt, i) => `
+          <button class="option-card ${String(answers[step.id] || "") === String(opt[0]) ? "selected" : ""}" type="button" onclick="selectChoice('${step.id}', '${escapeAttr(opt[0])}', '${escapeAttr(opt[1])}')">
+            <span class="option-icon">${i + 1}</span>
+            <span>
+              <span class="option-title">${opt[1]}</span>
+            </span>
+          </button>
+        `).join("")}</div>`;
+      } else if (step.type === "number") {
+        const value = answers[step.id] !== undefined ? answers[step.id] : (step.value || "");
+        body = `
+          <div class="input-card">
+            <label class="input-line">
+              <input type="number" inputmode="decimal" id="numberInput-${step.id}" value="${value}">
+              <span>${step.unit || ""}</span>
+            </label>
+          </div>
+        `;
+      } else if (step.type === "upload") {
+        const uploadValue = answers[step.id] || "";
+        body = `
+          <div class="upload-box">
+            <div class="upload-title">上传资料识别</div>
+            <div class="upload-desc">${step.desc}</div>
+            <div class="upload-actions">
+              <button class="secondary-btn upload-choice ${uploadValue === "uploaded" ? "selected" : ""}" type="button" onclick="selectUpload('${step.id}', true)">模拟上传</button>
+              <button class="secondary-btn upload-choice ${uploadValue === "manual" ? "selected" : ""}" type="button" onclick="selectUpload('${step.id}', false)">手动填写</button>
+            </div>
+          </div>
+          ${uploadValue === "uploaded" ? `<div class="recognize-card">${step.result}</div>` : ""}
+          ${uploadValue === "manual" ? `<div class="recognize-card">已选择手动填写，报告会根据后续输入信息估算。</div>` : ""}
+        `;
+      }
+
+      const isLast = index === total - 1;
+      return `
+        <div class="collect-card">
+          <div class="collect-head">
+            <div class="collect-kicker">信息采集 ${index + 1} / ${total}</div>
+            <div class="collect-title">${step.title}</div>
+            <div class="collect-desc">${step.desc}</div>
+          </div>
+          ${body}
+          <div class="collect-footer">
+            <button class="ghost-btn" type="button" onclick="prevCollectStep()" ${index === 0 ? "disabled" : ""}>上一步</button>
+            <button class="primary-btn" type="button" onclick="goCollectNext()">${isLast ? "确认生成报告" : "下一步"}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeAttr(text) {
+      return String(text).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function selectChoice(id, value, label) {
+      answers[id] = value;
+      answers[`${id}Label`] = label;
+      renderChat();
+    }
+
+    function selectUpload(id, uploaded) {
+      const step = currentScenario().steps[currentStep];
+      answers[id] = uploaded ? "uploaded" : "manual";
+      answers[`${id}Label`] = uploaded ? "已上传资料" : "手动填写";
+      if (uploaded && step.result) answers[`${id}Result`] = step.result;
+      renderChat();
+    }
+
+    function prevCollectStep() {
+      if (currentStep <= 0) return;
+      currentStep -= 1;
+      renderChat();
+    }
+
+    function saveNumberAnswer(step) {
+      const input = document.getElementById(`numberInput-${step.id}`);
+      const value = Number(input.value);
+      if (!Number.isFinite(value) || value <= 0) {
+        showToast("请输入有效数字");
+        return false;
+      }
+      answers[step.id] = value;
+      answers[`${step.id}Label`] = `${value}${step.unit || ""}`;
+      return true;
+    }
+
+    function hasStepAnswer(step) {
+      const value = answers[step.id];
+      return value !== undefined && value !== null && value !== "";
+    }
+
+    function goCollectNext() {
+      const scenario = currentScenario();
+      const step = scenario.steps[currentStep];
+      if (!step) return;
+      if (step.type === "number" && !saveNumberAnswer(step)) return;
+      if (!hasStepAnswer(step)) {
+        showToast(step.type === "upload" ? "请选择上传或手动填写" : "请选择一项");
+        return;
+      }
+      if (currentStep < scenario.steps.length - 1) {
+        currentStep += 1;
+        renderChat();
+        return;
+      }
+      currentReport = buildReport();
+      currentStep = scenario.steps.length;
+      messages = [
+        { role: "ai", text: scenario.intro },
+        { role: "user", type: "summary" },
+        { role: "ai", type: "report" }
+      ];
+      renderChat();
+    }
+
+    function cleanQuestion(title) {
+      return title.replace(/[？?]/g, "");
+    }
+
+    function formatStepAnswer(step) {
+      if (answers[`${step.id}Label`]) return answers[`${step.id}Label`];
+      const value = answers[step.id];
+      if (value === undefined || value === null || value === "") return "未填写";
+      if (step.type === "number") return `${value}${step.unit || ""}`;
+      if (step.type === "upload") return value === "uploaded" ? "已上传资料" : "手动填写";
+      const matched = (step.options || []).find(opt => String(opt[0]) === String(value));
+      return matched ? matched[1] : value;
+    }
+
+    function openReportDetailFromChat() {
+      if (!currentReport) currentReport = buildReport();
+      renderReport();
+      showScreen("reportScreen");
+    }
+
+    function returnToChatFromReport() {
+      showScreen("chatScreen");
+      setTimeout(() => {
+        const chat = document.getElementById("chatScreen");
+        if (chat) chat.scrollTop = chat.scrollHeight;
+      }, 0);
+    }
+
+    function askCurrentReport(question) {
+      if (!currentReport) currentReport = buildReport();
+      messages.push({ role: "user", text: question });
+      messages.push({ role: "ai", html: buildFollowUpAnswer(question) });
+      renderChat();
+    }
+
+    function handleAskKey(event) {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      submitCustomQuestion();
+    }
+
+    function submitCustomQuestion() {
+      const input = document.getElementById("customAskInput");
+      const question = input ? input.value.trim() : "";
+      if (!question) {
+        showToast("请输入想追问的问题");
+        return;
+      }
+      askCurrentReport(question);
+    }
+
+    function buildFollowUpAnswer(question) {
+      const report = currentReport || buildReport();
+      const productNames = report.products.map(product => `${product.name}（${sourceLabel(product)}）`).join("、");
+      if (question.includes("月供")) {
+        return `<div class="qa-answer"><strong>先看月供和收入是否匹配。</strong><span>当前按 ${report.amount}万元、${report.term}期估算，月供约 ${money(report.monthly)}元。若压力偏高，优先调整期限或金额，再比较总利息变化。</span></div>`;
+      }
+      if (question.includes("利率") || question.includes("费用") || question.includes("成本")) {
+        return `<div class="qa-answer"><strong>重点看综合成本，不只看名义利率。</strong><span>当前参考年化约 ${report.rate.toFixed(2)}%，总利息约 ${money(report.totalInterest)}元。下一步要核验服务费、提前还款费、逾期费和到账前收费。</span></div>`;
+      }
+      if (question.includes("额度") || question.includes("能准备多少")) {
+        return `<div class="qa-answer"><strong>当前先按 ${report.amount}万元做方案测算。</strong><span>实际额度会受收入、负债、征信、资产或车辆/房产估值影响。建议在详情页逐个看方案准入条件，再确认是否需要调整需求金额。</span></div>`;
+      }
+      if (question.includes("材料") || question.includes("资料")) {
+        return `<div class="qa-answer"><strong>先准备能证明还款能力和用途的材料。</strong><span>通常包括身份信息、收入或经营流水、征信情况、资金用途说明；车辆、房产、经营类方案还需要对应资产或企业资料。</span></div>`;
+      }
+      if (question.includes("AI") || question.includes("公开信息")) {
+        return `<div class="qa-answer"><strong>公开信息参考只做初步比较。</strong><span>它不代表平台代理或合作，也不代表一定能办理。进入详情页时要重点核验官方入口、准入条件、综合年化和收费规则。</span></div>`;
+      }
+      return `<div class="qa-answer"><strong>我会结合当前报告继续判断。</strong><span>这类问题建议先对照参考方案、成本和准入条件来看。当前可重点看：${productNames}。如涉及最终审批、额度或费用，仍需到机构官方入口或由顾问协助核验。</span></div>`;
+    }
+
+    function calcMonthly(amountWan, annualRate, months) {
+      const principal = amountWan * 10000;
+      const monthlyRate = annualRate / 100 / 12;
+      if (monthlyRate === 0) return principal / months;
+      return principal * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1);
+    }
+
+    function money(value) {
+      return Math.round(value).toLocaleString("zh-CN");
+    }
+
+    function sourceClass(product) {
+      return product.sourceType === "owned" ? "owned" : "ai";
+    }
+
+    function sourceLabel(product) {
+      return product.sourceType === "owned" ? "平台合作方案" : "公开信息参考";
+    }
+
+    function sourceNote(product) {
+      if (product.sourceType === "owned") return "平台合作方案：可由顾问协助核对材料、办理路径和费用口径。具体额度、利率和审批结果仍以机构审核为准。";
+      return "公开信息参考方案：来自公开信息与规则匹配，仅供比较参考，不代表平台代理或合作。办理前请以机构官方入口和最新披露信息为准。";
+    }
+
+    function buildReport() {
+      const scenario = currentScenario();
+      const key = scenario.key;
+      const score = calcScore(key);
+      const amount = Number(answers.amount || (key === "enterprise" ? 50 : key === "mortgage" ? 50 : key === "car" ? 10 : 20));
+      const term = Number(answers.term || (key === "car" ? 36 : key === "mortgage" ? 60 : 24));
+      const rate = baseRate(key, score);
+      const monthly = calcMonthly(amount, rate, term);
+      const totalInterest = monthly * term - amount * 10000;
+      const products = getProducts(key, score);
+      const metrics = getMetrics(key, amount, term, rate, monthly, totalInterest);
+      return {
+        scenario,
+        score,
+        amount,
+        term,
+        rate,
+        monthly,
+        totalInterest,
+        products,
+        metrics,
+        conclusion: conclusionText(key, score)
+      };
+    }
+
+    function calcScore(key) {
+      const credit = answers.credit || "unknown";
+      const creditScore = credit === "good" ? 34 : credit === "minor" ? 24 : credit === "unknown" ? 16 : 6;
+      if (key === "credit") {
+        const income = Number(answers.income || 15000);
+        const debt = Number(answers.debt || 3000);
+        const incomeScore = income >= 30000 ? 25 : income >= 15000 ? 20 : 14;
+        const debtScore = debt / income <= 0.25 ? 20 : debt / income <= 0.5 ? 12 : 5;
+        const assetScore = answers.asset === "fund" || answers.asset === "house" ? 16 : 8;
+        return clamp(creditScore + incomeScore + debtScore + assetScore, 18, 95);
+      }
+      if (key === "car") {
+        const carValue = Number(answers.carValue || 18);
+        const amount = Number(answers.amount || 10);
+        const mileage = Number(answers.mileage || 6);
+        const ltvScore = amount / carValue <= 0.6 ? 24 : amount / carValue <= 0.8 ? 16 : 8;
+        const mileageScore = mileage <= 5 ? 18 : mileage <= 10 ? 13 : 8;
+        return clamp(creditScore + ltvScore + mileageScore + 14, 18, 95);
+      }
+      if (key === "enterprise") {
+        const revenue = Number(answers.revenue || 300);
+        const yearScore = Number(answers.years || 3) >= 3 ? 22 : 14;
+        const revenueScore = revenue >= 500 ? 26 : revenue >= 200 ? 20 : 12;
+        const taxScore = answers.tax === "stable" ? 20 : answers.tax === "invoice" ? 15 : answers.tax === "flow" ? 12 : 5;
+        return clamp(creditScore + yearScore + revenueScore + taxScore, 18, 95);
+      }
+      const houseValue = Number(answers.houseValue || 200);
+      const balance = Number(answers.balance || 80);
+      const amount = Number(answers.amount || 50);
+      const spaceScore = (balance + amount) / houseValue <= 0.65 ? 30 : (balance + amount) / houseValue <= 0.8 ? 18 : 8;
+      const incomeScore = answers.income === "50000" ? 22 : answers.income === "30000" ? 18 : 12;
+      return clamp(creditScore + spaceScore + incomeScore + 12, 18, 95);
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, Math.round(value)));
+    }
+
+    function baseRate(key, score) {
+      if (key === "credit") return score >= 75 ? 3.9 : score >= 55 ? 5.8 : 9.8;
+      if (key === "car") return score >= 75 ? 4.6 : score >= 55 ? 6.8 : 10.5;
+      if (key === "enterprise") return score >= 75 ? 4.2 : score >= 55 ? 6.5 : 11.0;
+      return score >= 75 ? 3.8 : score >= 55 ? 5.9 : 8.8;
+    }
+
+    function conclusionText(key, score) {
+      const level = score >= 75 ? "资质较好" : score >= 55 ? "可评估" : "需谨慎";
+      const map = {
+        credit: `${level}。建议先看低成本信用周转方案，再保留快到账备选。`,
+        car: `${level}。建议先核对车辆估值、抵押率和月供压力，再看车辆金融方案。`,
+        enterprise: `${level}。建议按税票、流水、经营数据的顺序核对准入条件。`,
+        mortgage: `${level}。建议先确认房产可抵押空间，再看抵押或置换路径。`
+      };
+      return map[key];
+    }
+
+    function getMetrics(key, amount, term, rate, monthly, totalInterest) {
+      const base = [
+        ["需求金额", `${amount}万元`],
+        ["期限", `${term}期`],
+        ["参考年化", `${rate.toFixed(2)}%`],
+        ["预估月供", `${money(monthly)}元`],
+        ["总利息", `${money(totalInterest)}元`]
+      ];
+      if (key === "car") {
+        base.unshift(["车辆估值", `${answers.carValue || 18}万元`], ["公里数", `${answers.mileage || 6}万公里`]);
+      }
+      if (key === "enterprise") {
+        base.unshift(["年流水", `${answers.revenue || 300}万元`], ["经营年限", `${answers.years || 3}年`]);
+      }
+      if (key === "mortgage") {
+        base.unshift(["房产估值", `${answers.houseValue || 200}万元`], ["按揭余额", `${answers.balance || 80}万元`]);
+      }
+      return base;
+    }
+
+    function getProducts(key, score) {
+      const data = {
+        credit: [
+          { name: "平台合作信用周转方案A", institution: "合作持牌机构", sourceType: "owned", rate: "5.80%-9.80%", amount: "最高20万", speed: "1到3天", badge: "可咨询顾问", match: "适合资料完整、希望顾问协助核对办理路径的用户。" },
+          { name: "银行信用周转参考方案", institution: "银行公开信息", sourceType: "ai", rate: "3.45%-4.35%", amount: "最高30万", speed: "实时/1天", badge: "公开信息参考", match: "适合征信良好、收入稳定、希望压低成本的用户。" },
+          { name: "互联网银行周转参考方案", institution: "互联网银行公开信息", sourceType: "ai", rate: "5.40%-7.20%", amount: "最高30万", speed: "最快当天", badge: "到账效率参考", match: "适合短期周转，但长期成本更高。" }
+        ],
+        car: [
+          { name: "平台合作车辆抵押方案A", institution: "合作持牌机构", sourceType: "owned", rate: "6.50%-12.00%", amount: "按车价评估", speed: "1到3天", badge: "可咨询顾问", match: "适合已有车辆抵押或购车分期，需要顾问核对车辆材料的用户。" },
+          { name: "银行汽车金融参考方案", institution: "银行/汽车金融公司公开信息", sourceType: "ai", rate: "4.60%-8.80%", amount: "按车价评估", speed: "1到5天", badge: "公开信息参考", match: "适合购车分期，需核对首付、车价和金融服务费。" },
+          { name: "二手车金融参考方案", institution: "公开市场方案", sourceType: "ai", rate: "7.80%-15.00%", amount: "按车况评估", speed: "1到3天", badge: "谨慎查看", match: "适合二手车购车或抵押，但要重点核对费用。" }
+        ],
+        enterprise: [
+          { name: "平台合作经营资金方案A", institution: "合作持牌机构", sourceType: "owned", rate: "6.00%-12.00%", amount: "最高100万", speed: "3到7天", badge: "可咨询顾问", match: "适合有经营流水、材料需要顾问协助整理的企业主。" },
+          { name: "税票类经营参考方案", institution: "银行/持牌机构公开信息", sourceType: "ai", rate: "4.20%-8.00%", amount: "按开票纳税评估", speed: "3到7天", badge: "公开信息参考", match: "适合稳定开票纳税企业。" },
+          { name: "流水类经营参考方案", institution: "公开市场方案", sourceType: "ai", rate: "6.50%-12.00%", amount: "按流水评估", speed: "1到5天", badge: "备选参考", match: "适合流水稳定但纳税资料不足的企业。" }
+        ],
+        mortgage: [
+          { name: "平台合作房产抵押方案A", institution: "合作持牌机构", sourceType: "owned", rate: "4.80%-8.80%", amount: "按房产评估", speed: "5到10天", badge: "可咨询顾问", match: "适合需要顾问核对房产材料、抵押率和办理顺序的用户。" },
+          { name: "银行抵押经营参考方案", institution: "银行公开信息", sourceType: "ai", rate: "3.80%-6.80%", amount: "按房产评估", speed: "5到15天", badge: "公开信息参考", match: "适合有房产和经营资料，希望降低成本的用户。" },
+          { name: "二次抵押参考方案", institution: "公开市场方案", sourceType: "ai", rate: "6.50%-12.00%", amount: "按剩余空间评估", speed: "3到7天", badge: "谨慎查看", match: "适合按揭未结清但仍有抵押空间的用户。" }
+        ]
+      };
+      return data[key];
+    }
+
+    function renderReport() {
+      const report = currentReport || buildReport();
+      const scenario = report.scenario;
+      const summaryMetrics = report.metrics.slice(0, 4);
+      const detailMetrics = report.metrics.slice(4).concat([
+        ["测算口径", "按当前输入粗估，实际以机构披露与审核结果为准"],
+        ["核验重点", "准入条件、综合年化、费用规则、官方入口"]
+      ]);
+      let html = `
+        <div class="report-hero">
+          <div class="report-label">${scenario.agent}</div>
+          <h2 class="report-title">${scenario.reportTitle}</h2>
+          <p class="report-desc">${report.conclusion}</p>
+          <div class="report-score-row">
+            <div class="score-box">
+              <strong>${report.score}</strong>
+              <span>评估分</span>
+            </div>
+            <div class="report-desc">报告根据当前采集信息生成，下一步要先核对方案来源、准入条件和材料缺口。</div>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          ${summaryMetrics.map(item => `
+            <div class="summary-item">
+              <div class="summary-label">${item[0]}</div>
+              <div class="summary-value">${item[1]}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="module">
+          <div class="module-head">
+            <div class="module-title">测算补充</div>
+            <div class="module-note">摘要之外的信息</div>
+          </div>
+          <table class="metric-table">
+            <tbody>
+              ${detailMetrics.map(item => `<tr><th>${item[0]}</th><td>${item[1]}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="module">
+          <div class="module-head">
+            <div class="module-title">参考方案</div>
+            <div class="module-note">已区分来源</div>
+          </div>
+          <div class="source-legend">
+            <span class="source-badge owned">平台合作方案</span>
+            <span class="source-badge ai">公开信息参考</span>
+            <div style="margin-top:6px;">平台合作方案可由顾问协助核对；公开信息参考方案仅基于公开信息做比较参考，不代表平台代理或合作。</div>
+          </div>
+          <div class="product-list">
+            ${report.products.map((product, index) => renderProduct(product, index, true)).join("")}
+          </div>
+        </div>
+
+        <div class="next-card">
+          <span class="tag green">建议先做</span>
+          <div class="next-title">先确认方案来源和办理路径</div>
+          <div class="next-desc">平台合作方案可以咨询顾问；公开信息参考方案要自行到机构官方入口核验。不要把公开信息参考理解成平台代理方案。</div>
+          <button class="primary-btn" style="width:100%;margin-top:14px;" type="button" onclick="showProductDetail(0)">查看首个方案路径</button>
+        </div>
+
+        <div class="disclaimer">本报告仅用于方案比较和风险提示，不构成办理承诺或金融建议。标记为“公开信息参考”的方案不代表平台代理或合作；标记为“平台合作方案”的方案也需以机构最终审核结果为准。</div>
+      `;
+      document.getElementById("reportContent").innerHTML = html;
+    }
+
+    function renderProduct(product, index, clickable) {
+      return `
+        <button class="product-card ${index === 0 ? "recommend" : ""}" type="button" ${clickable ? `onclick="showProductDetail(${index})"` : ""}>
+          <div class="product-top">
+            <div>
+              <div class="product-name">${product.name}</div>
+              <div class="product-inst">${product.institution}</div>
+            </div>
+            <div class="source-row">
+              <span class="source-badge ${sourceClass(product)}">${sourceLabel(product)}</span>
+              <span class="tag ${index === 0 ? "green" : "blue"}">${product.badge}</span>
+            </div>
+          </div>
+          <div class="product-metrics">
+            <div>
+              <div class="metric-label">参考年化</div>
+              <div class="metric-value red">${product.rate}</div>
+            </div>
+            <div>
+              <div class="metric-label">预估额度</div>
+              <div class="metric-value">${product.amount}</div>
+            </div>
+            <div>
+              <div class="metric-label">速度</div>
+              <div class="metric-value">${product.speed}</div>
+            </div>
+          </div>
+          <div class="product-note"><strong>参考原因：</strong>${product.match}</div>
+        </button>
+      `;
+    }
+
+    function showProductDetail(index) {
+      const report = currentReport || buildReport();
+      const product = report.products[index] || report.products[0];
+      const html = `
+        <div class="detail-card">
+          <div class="collect-head">
+            <span class="source-badge ${sourceClass(product)}">${sourceLabel(product)}</span>
+            <h2 class="collect-title" style="margin-top:10px;">${product.name}</h2>
+            <div class="collect-desc">${product.institution} · ${product.badge}</div>
+          </div>
+          <div style="padding:12px;">
+            ${renderProduct(product, index, false)}
+            <div class="module" style="margin-top:12px;">
+              <div class="module-head">
+                <div class="module-title">下一步怎么做</div>
+                <div class="module-note">来源不同，动作不同</div>
+              </div>
+              <div style="padding:12px;color:var(--text);font-size:13px;line-height:1.7;">
+                ${sourceNote(product)}
+                <br><br>
+                办理前请核对：准入条件、材料清单、综合年化、提前还款费用、逾期费用和是否存在到账前收费。
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("detailContent").innerHTML = html;
+      showScreen("detailScreen");
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    renderHome();
+  </script>
+</body>
+</html>
